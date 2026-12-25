@@ -76,3 +76,12 @@ packaging/      打包脚本和固定版本的 Strata 锁文件
 
 `<Strata 数据目录>\launcher\`：设置、`launcher.log`、升级日志、测速记录、升级前的配置备份。
 模型配置会复制到 `%LOCALAPPDATA%\Strata\install\`，这样 Strata 升级删掉旧版本目录时不会丢。
+
+## 许可证
+
+[Apache License 2.0](LICENSE)。可以自由使用、fork、修改和商用。再分发时需要：
+
+- 附带 [LICENSE](LICENSE)，并保留 [NOTICE](NOTICE) 里的署名（注明出自本项目）
+- 在改过的文件里说明做过修改
+
+内置的 Strata 是另一个项目（MIT），见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

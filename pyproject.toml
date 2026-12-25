@@ -3,6 +3,8 @@ name = "rh-strata"
 dynamic = ["version"]
 description = "Strata 本地模型的 Windows 控制台"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
 dependencies = ["pillow>=11", "psutil>=6", "pystray>=0.19", "pywebview>=6.2"]
 
