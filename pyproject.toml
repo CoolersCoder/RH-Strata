@@ -1,0 +1,27 @@
+[project]
+name = "rh-strata"
+dynamic = ["version"]
+description = "Strata 本地模型的 Windows 控制台"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pillow>=11", "psutil>=6", "pystray>=0.19", "pywebview>=6.2"]
+
+[project.scripts]
+rh-strata = "rh_strata.app.main:run"
+
+[dependency-groups]
+dev = ["pyinstaller>=6", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/rh_strata/__init__.py"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

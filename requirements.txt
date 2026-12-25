@@ -1,4 +1,0 @@
-pywebview>=6.2
-pystray>=0.19
-pillow>=11
-psutil>=6

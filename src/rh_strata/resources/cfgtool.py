@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path[:0] = [".", "serve"]
-import runconfig                      # noqa: E402  官方网页设置用的同一套校验和备份
+import runconfig  # noqa: E402  官方网页设置用的同一套校验和备份
 from strata_control import user_args  # noqa: E402
 
 # 引擎参数和配置键：官方清单之外、写代码时常调的几项。只有配置里本来就有的才显示。
