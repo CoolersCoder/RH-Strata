@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata 控制台</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav id="nav" aria-label="页面">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>Strata</b></div>
+  <div id="tabs" role="tablist" aria-orientation="vertical"></div>
+  <div class="nav-foot" id="ver"></div>
+</nav>
+<div class="shell">
+  <header id="bar">
+    <div class="status">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <div>
+        <div class="title"><span id="stateText">连接中</span><span id="modelName"></span></div>
+        <button class="url" id="url" title="复制服务地址" hidden></button>
+      </div>
+    </div>
+    <div class="vram" id="vram" role="meter" aria-label="显存占用" aria-valuemin="0">
+      <div class="vram-label"><span>显存</span><span id="vramText">-</span></div>
+      <div class="track"><div id="vramFill"></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="memBtn" hidden></button>
+      <button class="btn danger" id="stopBtn" disabled>停止模型</button>
+    </div>
+  </header>
+  <div id="jobstrip" hidden><span class="spin" aria-hidden="true"></span><span id="jobTitle"></span><code id="jobLine"></code></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="dlg">
+  <h2 id="dlgTitle"></h2>
+  <p id="dlgBody"></p>
+  <form method="dialog"><button class="btn" value="no">取消</button><button class="btn primary" value="yes" id="dlgOk">确认</button></form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
