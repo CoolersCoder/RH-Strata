@@ -30,6 +30,8 @@ Strata（本地 LLM 运行器）的 Windows 控制台。pywebview 窗口 + pystr
 - 首次安装只在没有可用 Control 时进行，绝不覆盖现有安装。没有任何模型时不做自动更新（否则白下引擎）。
 - NemoChonk 的第三方 GSQ-RCO 文件 `strata scan` 认不出，由 `catalog.nemochonk_gguf` 按文件名补上。
 
+- Strata 的数据目录必须在 `components\control\` 之外（`bootstrap.ensure_data_dir`），否则 Control 升级会删掉预处理数据。
+
 ## 验证
 
 不写单元测试，做功能测试：设 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` 后启动 exe，用 Playwright `connect_over_cdp` 操作真实窗口并截图。CSP 不影响 `page.evaluate`，但 `wait_for_function` 传字符串会走 `eval`。

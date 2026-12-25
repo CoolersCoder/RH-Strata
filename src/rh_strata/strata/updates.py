@@ -21,10 +21,11 @@ def check_update():
         raise LauncherError("检查更新失败: " + r.stdout[:300])
     items = []
     engine = data.get("engine") or {}
-    if engine.get("status") == "available":
+    # 新机器可能只有某个模型的专用引擎、没有主引擎：没装过的东西不算“可升级”
+    if engine.get("status") == "available" and engine.get("installed"):
         items.append(f"engine {engine['installed']['version']}→{engine['offered']['version']}")
     for shape in data.get("shape_engines") or []:
-        if shape.get("status") == "available":
+        if shape.get("status") == "available" and shape.get("installed"):
             items.append(f"{shape['shape']} {shape['installed']}→{shape['offered']}")
     control = data.get("control") or {}
     if control.get("status") == "available":
@@ -62,8 +63,12 @@ def upgrade():
 
 
 def engine_version():
+    """主引擎版本；只装了模型专用引擎时取其中最新的；什么都没装返回 "-"。"""
     try:
         state = json.loads((COMPONENTS / ".updates" / "state.json").read_text(encoding="utf-8-sig"))
         return state["engine"]["active"].split("-")[0]
-    except (OSError, ValueError, KeyError):
-        return "?"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    folders = [*COMPONENTS.glob("engine/*-*"), *COMPONENTS.glob("shapes/*/engine/*-*")]
+    versions = [f.name.split("-")[0] for f in folders]
+    return max(versions, key=lambda v: [int(x) for x in v.split(".") if x.isdigit()], default="-")

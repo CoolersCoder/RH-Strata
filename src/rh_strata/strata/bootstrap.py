@@ -6,13 +6,30 @@ import shutil
 import zipfile
 
 from rh_strata.errors import LauncherError
-from rh_strata.paths import CONTROL_ROOT, VENDOR
+from rh_strata.paths import APPDATA, CONTROL_ROOT, ROAMING_SETTINGS, VENDOR
 from rh_strata.strata.control import is_installed
 
 
 def _long(path):
     """突破 Windows 260 字符路径限制。"""
     return "\\\\?\\" + os.path.abspath(path)
+
+
+def ensure_data_dir():
+    """Strata 默认把模型预处理数据放在程序目录旁边，在这里就是 components\\control\\Strata-data，
+    升级 Control 时会被清掉。没记录过数据目录的话，先指到桌面版用的安全位置。记录过的不改。"""
+    try:
+        data = json.loads(ROAMING_SETTINGS.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        data = {}
+    if data.get("data_dir"):
+        return
+    data["data_dir"] = str(APPDATA / "Strata-data")
+    (APPDATA / "Strata-data").mkdir(parents=True, exist_ok=True)
+    ROAMING_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    temp = ROAMING_SETTINGS.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    os.replace(temp, ROAMING_SETTINGS)
 
 
 def ensure_control(log):

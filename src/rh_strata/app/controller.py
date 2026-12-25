@@ -85,6 +85,7 @@ class Controller:
     # ---------------- 动作
     def setup(self):
         """首次运行：装好内置的 Strata。已经装过则跳过。"""
+        bootstrap.ensure_data_dir()
         if control.is_installed():
             return
 

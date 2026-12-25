@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 APPDATA = Path(os.environ["LOCALAPPDATA"]) / "Strata"
+ROAMING_SETTINGS = Path(os.environ["APPDATA"]) / "Strata" / "settings.json"    # Strata 自己的设置
 COMPONENTS = APPDATA / "components"
 CONTROL_ROOT = COMPONENTS / "control"
 INSTALL = APPDATA / "install"          # 稳定目录：任何版本的 Strata 都会读这里的配置
