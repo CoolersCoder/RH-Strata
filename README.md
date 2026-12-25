@@ -48,6 +48,10 @@
 
 这些请直接用 `strata` 命令行：`bench run/compare`（完整基准协议）、`launch`（下载新模型）、`models` / `scan` / `downloads`、`profile`、`runtime`（后台托管实例）、`monitor`（终端监控）、`ops`，以及 `--parallel`、多 GPU、LAN/Cloudflare 访问和 MCP。
 
+## 提速记录
+
+- [Muse-Glimmer 1.5 30B：开 DFlash-2 投机解码，写代码速度约翻倍](docs/tuning-glimmer.md)
+
 ## 开发
 
 需要 [uv](https://docs.astral.sh/uv/)。

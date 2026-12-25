@@ -32,6 +32,8 @@ Strata（本地 LLM 运行器）的 Windows 控制台。pywebview 窗口 + pystr
 
 - Strata 的数据目录必须在 `components\control\` 之外（`bootstrap.ensure_data_dir`），否则 Control 升级会删掉预处理数据。
 
+- `setup.py` 把运行配置写在 Control 目录；`migrate_configs` 不覆盖 `install\` 里的同名文件。重新生成已添加模型的配置时，要手动覆盖 `install\` 那份。
+
 ## 验证
 
 不写单元测试，做功能测试：设 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` 后启动 exe，用 Playwright `connect_over_cdp` 操作真实窗口并截图。CSP 不影响 `page.evaluate`，但 `wait_for_function` 传字符串会走 `eval`。
