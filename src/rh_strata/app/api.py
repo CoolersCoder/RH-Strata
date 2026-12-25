@@ -35,8 +35,13 @@ class Api:
             "speed": list(c.speed), "job": c.job.view() if c.job else None, "toasts": list(c.toasts),
             "models": c.models, "updates": c.updates, "checkedAt": c.checked_at, "lastModel": prefs["last_model"],
             "autoUpdate": prefs["auto_update"], "autostart": autostart.enabled(),
-            "versions": {"engine": updates.engine_version(), "control": control.control_dir().name, "app": __version__},
+            "ready": control.is_installed(), "warning": c.warning,
+            "versions": {"engine": updates.engine_version(),
+                         "control": control.control_dir().name if control.is_installed() else "-", "app": __version__},
         })
+
+    def setup(self):
+        return self._wrap(self._c.setup)
 
     def start(self, name):
         return self._wrap(lambda: self._c.start(name))

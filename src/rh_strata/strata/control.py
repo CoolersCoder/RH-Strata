@@ -12,6 +12,14 @@ def control_dir():
     return CONTROL_ROOT / active["folder"]
 
 
+def is_installed():
+    try:
+        folder = control_dir()
+    except (OSError, ValueError, KeyError):
+        return False
+    return (folder / "strata.py").is_file() and (folder / "python" / "python.exe").is_file()
+
+
 def run(*args, **kw):
     control = control_dir()
     env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")

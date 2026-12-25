@@ -4,18 +4,29 @@
 
 ![概览](docs/overview.png)
 
-## 下载
+## 安装和使用
 
-到 [Releases](../../releases) 下载 `RH-Strata.exe`，单文件，双击运行。
+不需要预先安装 Strata、Python 或其他东西。
 
-前提：
+1. 到 [Releases](../../releases) 下载 `RH-Strata.exe`，放到任意固定位置，双击运行。
+   没有代码签名，Windows 可能拦一下：点「更多信息」→「仍要运行」。
+2. 首次运行会自动装好内置的 Strata（几秒到一分钟）。
+3. 打开「模型」页 →「添加目录」，选你放模型文件的文件夹。
+4. 在识别出的模型后面点「添加」，再点「启动」。
 
-- Windows 10/11，NVIDIA 显卡
-- 已安装 Strata（`%LOCALAPPDATA%\Strata\components` 存在），并至少装好一个模型
-- WebView2 运行时（Windows 11 自带）
+某类模型**第一次添加时需要联网**：按显卡自动下载对应引擎（约 550 MB）和少量辅助文件。模型文件要自己下载。
+
+### 电脑要求
+
+- Windows 10/11 x64
+- NVIDIA 显卡，驱动 580.65 或更新（程序会检查并提示）
+- WebView2 运行时（Windows 11 自带；缺少时程序会打开下载页）
+- 显存和内存取决于模型
 - 可选：Tailscale。装了就监听 Tailscale IP，没有则只监听 `127.0.0.1`
 
 服务以 `--no-api-key` 启动，端口 8080：同一 tailnet 里的设备都能访问。
+
+已经装过 Strata 的电脑会直接沿用现有安装，不覆盖、不降级。
 
 ## 功能（面向程序员）
 
@@ -37,15 +48,29 @@
 
 这些请直接用 `strata` 命令行：`bench run/compare`（完整基准协议）、`launch`（下载新模型）、`models` / `scan` / `downloads`、`profile`、`runtime`（后台托管实例）、`monitor`（终端监控）、`ops`，以及 `--parallel`、多 GPU、LAN/Cloudflare 访问和 MCP。
 
-## 从源码运行 / 打包
+## 开发
 
 需要 [uv](https://docs.astral.sh/uv/)。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build.ps1      # 生成 dist\RH-Strata.exe
-.venv\Scripts\pythonw.exe strata_app.pyw                # 直接跑源码
-.venv\Scripts\python.exe strata_core.py list            # 命令行: list|start|stop|status|check|upgrade
+uv sync                                                        # 装依赖
+uv run python packaging\fetch_strata.py                        # 下载并校验要内置的 Strata Control
+uv run python -m rh_strata                                     # 直接跑源码
+uv run python -m rh_strata.cli list                            # 命令行: list|start|stop|status|check|upgrade
+uv run ruff check src packaging
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1   # 生成 dist\RH-Strata.exe
 ```
+
+```
+src/rh_strata/
+  app/          窗口、托盘、控制器、给页面调用的 Api
+  features/     各功能页的逻辑: 模型清单、参数、接入、测速、监控
+  strata/       和 Strata 打交道: 首次安装、配置、服务进程、升级
+  resources/    web 界面 (按页面拆分)、图标、cfgtool.py
+packaging/      打包脚本和固定版本的 Strata 锁文件
+```
+
+第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 数据放在哪
 

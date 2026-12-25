@@ -9,7 +9,7 @@ from rh_strata import paths, settings
 from rh_strata.app.tray import COLORS, TEXT, make_icon
 from rh_strata.errors import LauncherError
 from rh_strata.features import bench, catalog, connect, monitor
-from rh_strata.strata import configs, control, server, updates
+from rh_strata.strata import bootstrap, configs, control, server, updates
 
 
 class Job:
@@ -39,6 +39,7 @@ class Controller:
         self.toasts = collections.deque(maxlen=5)
         self.toast_id = 0
         self.models = []
+        self.warning = monitor.environment_warning()
         self.tray = None
         self.refresh_models()
 
@@ -82,6 +83,17 @@ class Controller:
         threading.Thread(target=work, daemon=True).start()
 
     # ---------------- 动作
+    def setup(self):
+        """首次运行：装好内置的 Strata。已经装过则跳过。"""
+        if control.is_installed():
+            return
+
+        def fn(job):
+            bootstrap.ensure_control(job.lines.append)
+            self.refresh_models()
+            self.toast("准备完成，去「模型」页添加模型目录", "success")
+
+        self.run("setup", "准备运行环境", fn)
     def start(self, name):
         model = next(m for m in self.models if m["name"] == name)
 
@@ -314,7 +326,8 @@ class Controller:
         time.sleep(20)
         while True:
             try:
-                if not self.busy():
+                # 一个模型都没有时不检查：否则会白下用不到的引擎
+                if not self.busy() and self.models:
                     self.check_updates(auto=True)
             except Exception:
                 traceback.print_exc()

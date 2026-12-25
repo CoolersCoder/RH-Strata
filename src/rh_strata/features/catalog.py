@@ -31,7 +31,7 @@ def model_info(model):
             if flag in source[:-1]:
                 return source[source.index(flag) + 1]
 
-    ctx = arg("--max-context")
+    ctx = arg("--max-context") or arg("--ctx")
     return {"name": model["name"], "label": model["label"], "missing": model["missing"],
             "family": cfg.get("arch", ""), "context": f"{int(ctx) // 1024}K" if ctx else "-",
             "vision": "--vision" in args or bool(cfg.get("vision")), "effort": cfg.get("effort") or "-",
@@ -70,7 +70,7 @@ def used_files():
         cfg = read_config(m["config"]) or {}
         args = cfg.get("args") or []
         paths = list((cfg.get("own_gguf_files") or {}).values())
-        paths += [args[i + 1] for i, a in enumerate(args[:-1]) if a == "--native"]
+        paths += [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("--native", "--model")]
         used.update(_norm(p) for p in paths)
     return used
 
@@ -78,6 +78,23 @@ def used_files():
 def main_file(files):
     """认一个模型靠它的第一个权重文件（第二个分片和视觉文件常被几个模型共用）。"""
     return next((f for f in files if f["role"] in ("shard1", "model")), files[0])
+
+
+# strata scan 认不出第三方的 NemoChonk GSQ-RCO 文件，但 setup.py 按这个文件名规则接受它（strata_control/nemochonk_family.py）
+NEMOCHONK_QUANTS = ("IQ3_S", "IQ3_XXS", "IQ2_S", "IQ2_XS", "IQ2_XXS")
+
+
+def nemochonk_gguf(file):
+    name = file["name"]
+    lower = name.lower()
+    if file.get("arch") != "nemochonk" or not (lower.startswith("nemochonk") and "gsq-rco" in lower and lower.endswith(".gguf")):
+        return None
+    quant = next((q for q in NEMOCHONK_QUANTS if lower.endswith(f"-{q.lower()}.gguf")), None)
+    if not quant:
+        return None
+    return {"family": "nemochonk", "model": f"GSQ-RCO-{quant}", "title": name[:-5], "canStart": True, "singleFile": True,
+            "files": [{"role": "model", "path": file["path"], "name": name}], "size": round(file["bytes"] / 1e9, 1),
+            "missing": [], "downloadGb": 0, "added": False}
 
 
 def scan(folder):
@@ -108,6 +125,11 @@ def scan(folder):
                        "added": _norm(main_file(files)["path"]) in used})
     for f in data.get("files") or []:
         if f.get("role") == "model" and _norm(f["path"]) not in claimed:
+            build = nemochonk_gguf(f)
+            if build:
+                build["added"] = _norm(f["path"]) in used
+                builds.append(build)
+                continue
             scan_log(f"认不出 {f['path']} {f['bytes'] / 1e9:.1f}GB arch={f.get('arch')} quant={f.get('quant')} "
                      f"family={f.get('family')} verified={f.get('verified')} note={f.get('note')!r}")
     for problem in data.get("problems") or []:
@@ -123,6 +145,9 @@ LABEL_FAMILIES = {"coder", "gyro", "hy4-flash", "inkling-2-mini", "ling-3.2-air"
 def add_args(folder, build):
     """setup.py 的参数：只生成运行配置 (--no-start)，不启动。能给自定义名字就给，免得覆盖现有配置。"""
     first = main_file(build["files"])
+    if build.get("singleFile"):     # 实测通过的用法：--gguf-dir 直接给文件，32K 上下文
+        return ["--setup", "--no-start", "--yes", "--family", build["family"], "--model", build["model"],
+                "--gguf-dir", first["path"], "--context", "32768"]
     stem = first["name"].rsplit(".", 1)[0]
     label = "".join(c if c.isalnum() or c in "-._" else "-" for c in stem.split("-00001-of-")[0])[:60]
     args = ["--setup", "--no-start", "--yes", "--family", build["family"], "--model", build["model"],

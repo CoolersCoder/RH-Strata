@@ -4,6 +4,8 @@ import sys
 import threading
 import time
 import traceback
+import webbrowser
+import winreg
 
 import webview
 
@@ -11,6 +13,22 @@ from rh_strata import paths
 from rh_strata.app import tray as tray_icon
 from rh_strata.app.api import Api
 from rh_strata.app.controller import Controller
+
+WEBVIEW2_URL = "https://developer.microsoft.com/microsoft-edge/webview2/#download-section"
+WEBVIEW2_KEY = r"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+
+
+def webview_installed():
+    """Windows 11 自带；部分 Windows 10 没有。"""
+    for hive, root in ((winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node"), (winreg.HKEY_LOCAL_MACHINE, "SOFTWARE"),
+                       (winreg.HKEY_CURRENT_USER, "Software")):
+        try:
+            with winreg.OpenKey(hive, f"{root}\\{WEBVIEW2_KEY}") as key:
+                if winreg.QueryValueEx(key, "pv")[0] not in ("", "0.0.0.0"):
+                    return True
+        except OSError:
+            pass
+    return False
 
 
 def main():
@@ -26,6 +44,11 @@ def main():
         kernel32.SetEvent(show_event)
         return
 
+    if not webview_installed():
+        ctypes.windll.user32.MessageBoxW(None, "需要 Microsoft WebView2 运行时。\n点「确定」打开下载页，装好后重新运行本程序。",
+                                         "Strata 控制台", 0x40)
+        webbrowser.open(WEBVIEW2_URL)
+        return
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Strata.Console")
     ctl = Controller()
     api = Api(ctl)
@@ -60,6 +83,7 @@ def main():
                 show()
 
     def background():
+        ctl.setup()
         for target in (ctl.poll_loop, ctl.update_loop, wait_show):
             threading.Thread(target=target, daemon=True).start()
         print(time.strftime("%F %T"), "console started", flush=True)

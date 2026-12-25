@@ -11,7 +11,7 @@ RENDER.models = function (root) {
     h("td", { textContent: b.missing.length ? "缺可选: " + b.missing.join(", ") : "齐全" }),
     h("td", { class: "num" }, b.added ? h("span", { class: "tag on", textContent: "已在列表" }) : h("button", {
       class: "btn sm add", textContent: "添加", disabled: busy(), onclick: async () => {
-        const extra = b.downloadGb || b.missing.length ? "\n\nStrata 可能会下载缺少的可选文件或引擎。没有视觉文件时会关掉视觉。" : "";
+        const extra = "\n\n某类模型第一次添加时要联网下载引擎（约 550 MB）和少量辅助文件；缺少的视觉文件可能被下载或关掉视觉。";
         if (await confirmBox("添加模型", `把 ${b.title} 加到模型列表。只写运行配置，不启动，不改你的模型文件。${extra}`, "添加"))
           call("add_model", dir, b);
       } })));

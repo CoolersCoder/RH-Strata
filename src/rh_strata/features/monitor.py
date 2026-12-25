@@ -16,6 +16,23 @@ def gpu():
     return {"name": name, "used": num(used), "total": num(total), "util": num(util), "temp": num(temp), "power": num(power)}
 
 
+MIN_DRIVER = (580, 65)      # Strata CUDA 13 引擎的最低驱动
+
+
+def environment_warning():
+    """装不了的东西（显卡、驱动）提前说清楚。没问题返回空串。"""
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"], capture_output=True,
+                           text=True, timeout=10, creationflags=NO_WINDOW)
+        version = r.stdout.split()[0]
+        parts = tuple(int(x) for x in version.split(".")[:2])
+    except (OSError, IndexError, ValueError, subprocess.SubprocessError):
+        return "没有检测到 NVIDIA 显卡驱动。请先安装显卡驱动 (nvidia.com/drivers)，否则模型跑不起来。"
+    if parts < MIN_DRIVER:
+        return f"NVIDIA 驱动 {version} 太旧，需要 580.65 或更新 (nvidia.com/drivers)。"
+    return ""
+
+
 def read_log(offset):
     """从 offset 起增量读日志；offset<0 或日志轮换过则读末尾。"""
     try:

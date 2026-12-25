@@ -3,6 +3,17 @@ RENDER.overview = function (root) {
   const body = h("div");
   view.tick = () => {
     body.replaceChildren();
+    if (S.warning) body.append(h("div", { class: "notice", textContent: S.warning }));
+    if (!S.ready) {
+      body.append(h("div", { class: "empty" }, h("p", { textContent: busy() ? "首次运行，正在准备运行环境…" : "运行环境还没准备好。" }),
+        h("button", { class: "btn primary", textContent: "重试", disabled: busy(), onclick: () => call("setup") })));
+      return;
+    }
+    if (!S.models.length) {
+      body.append(h("div", { class: "empty" }, h("p", { textContent: "还没有模型。添加放模型文件的目录，程序会找出能运行的模型。" }),
+        h("button", { class: "btn primary", textContent: "添加模型目录", onclick: () => go("models") })));
+      return;
+    }
     const g = S.gpu, m = S.metrics, t = m && m.totals;
     body.append(h("div", { class: "readouts" },
       readout("当前速度", running() ? fmt(S.speed.at(-1)) : "-", "tok/s"),

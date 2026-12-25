@@ -133,3 +133,5 @@ dialog form { display: flex; justify-content: flex-end; gap: 8px; }
 .files { color: var(--muted); font: 11px/1.6 var(--mono); word-break: break-all; }
 .btn.ghost { background: none; border-color: transparent; color: var(--muted); margin-right: 8px; }
 .btn.ghost:hover:not(:disabled) { color: #fca5a5; }
+.notice { border: 1px solid #f2b01e; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; color: #fcd34d; }
+.empty p { margin: 0 0 12px; }

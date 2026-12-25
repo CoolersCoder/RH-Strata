@@ -7,7 +7,7 @@ from pathlib import Path
 
 from rh_strata.errors import LauncherError
 from rh_strata.paths import BACKUP_DIR, CONTROL_ROOT, INSTALL
-from rh_strata.strata.control import control_dir
+from rh_strata.strata.control import control_dir, is_installed
 
 
 def read_config(path):
@@ -30,6 +30,8 @@ def config_files(folder):
 
 def migrate_configs():
     """把版本目录里的配置复制到 install\\，升级后不会丢。原文件保留（旧的 Start Strata 还在用）。"""
+    if not is_installed():
+        return
     INSTALL.mkdir(parents=True, exist_ok=True)
     active = control_dir()
     folders = [active] + sorted((d for d in CONTROL_ROOT.iterdir() if d.is_dir() and d != active), reverse=True)
@@ -47,7 +49,7 @@ def migrate_configs():
 def missing_files(cfg):
     paths = list((cfg.get("own_gguf_files") or {}).values())
     args = cfg.get("args") or []
-    paths += [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("--native", "--ple-gguf")]
+    paths += [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("--native", "--model", "--ple-gguf")]
     return [p for p in paths if not Path(p).exists()]
 
 
